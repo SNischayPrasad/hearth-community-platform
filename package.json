@@ -1,0 +1,42 @@
+{
+  "name": "hearth",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Hearth — a full-stack community platform: forum threads + real-time chat, search, notifications and moderation.",
+  "workspaces": [
+    "apps/api",
+    "apps/ws",
+    "apps/web"
+  ],
+  "scripts": {
+    "infra:dev": "node infra/dev-services.mjs",
+    "db:generate": "npm run prisma:generate -w apps/api",
+    "db:migrate": "npm run prisma:migrate -w apps/api",
+    "db:push": "npm run prisma:push -w apps/api",
+    "db:seed": "npm run seed -w apps/api",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:ws": "npm run dev -w apps/ws",
+    "dev:web": "npm run dev -w apps/web",
+    "dev": "concurrently -n api,ws,web -c yellow,cyan,magenta \"npm:dev:api\" \"npm:dev:ws\" \"npm:dev:web\"",
+    "build": "npm run build -w apps/api && npm run build -w apps/ws && npm run build -w apps/web",
+    "test": "npm test -w apps/api",
+    "test:e2e": "npm run test:e2e -w apps/web",
+    "lint:types": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "embedded-postgres": "^17.2.0-beta.15"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "prisma": true,
+    "@prisma/client": true,
+    "@prisma/engines": true,
+    "@embedded-postgres/windows-x64": true,
+    "@nestjs/core": false,
+    "msgpackr-extract": false
+  }
+}

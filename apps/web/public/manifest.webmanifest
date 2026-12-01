@@ -1,0 +1,17 @@
+{
+  "name": "Hearth — community threads & live chat",
+  "short_name": "Hearth",
+  "description": "Forum threads, real-time chat, search, notifications and moderation.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e0c0b",
+  "theme_color": "#0e0c0b",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Chat", "url": "/chat" },
+    { "name": "New thread", "url": "/new" }
+  ]
+}

@@ -1,0 +1,89 @@
+# Full production-like stack:  docker compose -f infra/docker-compose.yml up --build
+#   web  http://localhost:3000   api  http://localhost:3001   ws  http://localhost:4001
+#   meilisearch http://localhost:7700   minio console http://localhost:9001
+name: hearth
+
+x-secrets: &secrets
+  JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-string}
+  INTERNAL_SECRET: ${INTERNAL_SECRET:-change-me-internal}
+  DATABASE_URL: postgresql://postgres:postgres@db:5432/forum
+
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: forum }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 3s, retries: 20 }
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20 }
+
+  meili:
+    image: getmeili/meilisearch:v1.11
+    environment: { MEILI_NO_ANALYTICS: "true", MEILI_ENV: development }
+    ports: ["7700:7700"]
+    volumes: [meili:/meili_data]
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment: { MINIO_ROOT_USER: minioadmin, MINIO_ROOT_PASSWORD: minioadmin }
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [minio:/data]
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on: [minio]
+    entrypoint: >
+      /bin/sh -c "until mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 1; done;
+      mc mb -p local/hearth; exit 0"
+
+  api:
+    build: { context: .., dockerfile: apps/api/Dockerfile }
+    environment:
+      <<: *secrets
+      PORT: 3001
+      CORS_ORIGINS: http://localhost:3000
+      PUBLIC_API_URL: http://localhost:3001
+      WS_INTERNAL_URL: http://ws:4001
+      REDIS_URL: redis://redis:6379
+      MEILI_HOST: http://meili:7700
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: hearth
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+      SEED: ${SEED:-true}
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      meili: { condition: service_started }
+      minio-init: { condition: service_completed_successfully }
+    ports: ["3001:3001"]
+
+  ws:
+    build: { context: .., dockerfile: apps/ws/Dockerfile }
+    environment:
+      <<: *secrets
+      WS_PORT: 4001
+      CORS_ORIGINS: http://localhost:3000
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      api: { condition: service_started }
+    ports: ["4001:4001"]
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args: { NEXT_PUBLIC_WS: http://localhost:4001 }
+    environment: { API_URL: http://api:3001 }
+    depends_on: [api, ws]
+    ports: ["3000:3000"]
+
+volumes: { pgdata: {}, meili: {}, minio: {} }

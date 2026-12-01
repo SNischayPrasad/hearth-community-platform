@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Hearth design tokens — warm charcoal + ember. Values are RGB triplets for Tailwind alpha support. */
+:root {
+  --bg: 14 12 11;
+  --surface: 22 19 17;
+  --raised: 31 27 24;
+  --line: 255 236 214;
+  --ink: 246 239 230;
+  --muted: 164 153 140;
+  --ember: 255 122 61;
+  --flame: 255 179 71;
+  --ok: 74 222 128;
+  --bad: 248 113 113;
+  color-scheme: dark;
+}
+
+html, body { background: rgb(var(--bg)); color: rgb(var(--ink)); }
+body {
+  font-family: var(--font-sans), ui-sans-serif, system-ui;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(900px 500px at 12% -10%, rgb(var(--ember) / 0.09), transparent 60%),
+    radial-gradient(700px 400px at 100% 0%, rgb(var(--flame) / 0.05), transparent 60%);
+  background-attachment: fixed;
+}
+
+::selection { background: rgb(var(--ember) / 0.35); }
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--line) / 0.12) transparent; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-line/[0.07] bg-surface/80 shadow-card backdrop-blur; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-gradient-to-b from-flame to-ember text-[#1a0e05] shadow-glow hover:brightness-110; }
+  .btn-ghost { @apply btn text-muted hover:bg-line/[0.06] hover:text-ink; }
+  .btn-outline { @apply btn border border-line/10 text-ink hover:border-line/20 hover:bg-line/[0.04]; }
+  .input { @apply w-full rounded-xl border border-line/10 bg-bg/60 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 outline-none transition focus:border-ember/60 focus:ring-4 focus:ring-ember/10; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full border border-line/10 bg-line/[0.03] px-2.5 py-0.5 text-xs text-muted transition hover:border-ember/40 hover:text-ink; }
+  .kbd { @apply rounded-md border border-line/15 bg-line/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-muted; }
+  .section-title { @apply font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-muted/80; }
+}
+
+/* Markdown */
+.prose-hearth { @apply text-[15px] leading-7 text-ink/90; }
+.prose-hearth > * + * { @apply mt-3; }
+.prose-hearth h1, .prose-hearth h2, .prose-hearth h3 { @apply font-display font-semibold text-ink; }
+.prose-hearth h1 { @apply text-2xl; } .prose-hearth h2 { @apply text-xl; } .prose-hearth h3 { @apply text-lg; }
+.prose-hearth a { @apply text-flame underline decoration-flame/30 underline-offset-2 hover:decoration-flame; }
+.prose-hearth strong { @apply font-semibold text-ink; }
+.prose-hearth ul { @apply list-disc pl-5 space-y-1; }
+.prose-hearth ol { @apply list-decimal pl-5 space-y-1; }
+.prose-hearth blockquote { @apply border-l-2 border-ember/50 pl-4 text-muted italic; }
+.prose-hearth code { @apply rounded-md bg-line/[0.07] px-1.5 py-0.5 font-mono text-[0.85em] text-flame; }
+.prose-hearth pre { @apply overflow-x-auto rounded-xl border border-line/[0.07] bg-[#0a0908] p-4 text-[13px] leading-6; }
+.prose-hearth pre code { @apply bg-transparent p-0 text-ink/85; }
+.prose-hearth table { @apply w-full overflow-hidden rounded-xl border border-line/10 text-sm; }
+.prose-hearth th { @apply bg-line/[0.05] px-3 py-2 text-left font-semibold; }
+.prose-hearth td { @apply border-t border-line/[0.07] px-3 py-2; }
+.prose-hearth img { @apply max-h-[420px] rounded-xl border border-line/10; }
+.prose-hearth .mention { @apply rounded-md bg-ember/15 px-1 font-medium text-flame no-underline; }
